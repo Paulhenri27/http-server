@@ -40,7 +40,7 @@ public class EchoServer extends Thread
 
             if(header[1].equals("/"))
             {
-                String body = "<div>new format</div>";
+                String body = "<div>Hello world?!</div>";
                 String code = "HTTP/1.1 200 OK";
                 sendHttpResponse(out,body,code);
             }
