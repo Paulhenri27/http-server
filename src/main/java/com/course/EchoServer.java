@@ -11,10 +11,12 @@ public class EchoServer extends Thread
 {
 
     private final Socket socket;
+    private final Router router;
 
-    public EchoServer(Socket socket)
+    public EchoServer(Socket socket,Router router)
     {
         this.socket = socket;
+        this.router = router;
     }
 
 
@@ -30,47 +32,20 @@ public class EchoServer extends Thread
 
             HttpRequest httpRequest = request.parse();
 
-
             if(httpRequest == null)
             {
-                sendHttpResponse(out, "<div>Bad Request</div>" , "HTTP/1.1 400 BAD REQUEST");
-                return;
+              HttpResponse response = HttpResponse.error(400,"BAD REQUEST");
+              response.send(out);
+              return;
             }
 
+            HttpResponse response = router.routing(httpRequest);
 
-            if(httpRequest.path().equals("/"))
-            {
-                String body = "<div>Hello world?!</div>";
-                String code = "HTTP/1.1 200 OK";
-                sendHttpResponse(out,body,code);
-            }
-            else
-            {
-                String body = "<div>NOT FOUND</div>";
-                String code = "HTTP/1.1 404 NOT FOUND";
-                sendHttpResponse(out,body,code);
-            }
-
+            response.send(out);
         }
         catch (IOException e)
         {
             throw new RuntimeException(e);
         }
     }
-
-
-    public void sendHttpResponse(OutputStream out , String body,String code) throws IOException
-    {
-        String response = code + "\r\n"+
-                "Content-type: text/html\r\n"+
-                "Content-length: " + body.length() + "\r\n"+
-                "\r\n" +
-                body;
-
-        byte[] responseBytes = response.getBytes(StandardCharsets.UTF_8);
-
-        out.write(responseBytes);
-        out.flush();
-    }
-
 }

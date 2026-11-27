@@ -53,6 +53,7 @@ public class RequestParser
         int contentLength = Integer.parseInt(header.getOrDefault("content-length" ,"0"));
 
         byte[] body = new byte[0];
+
         if(contentLength > 0)
         {
             body = in.readNBytes(contentLength);
