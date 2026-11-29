@@ -18,7 +18,7 @@ public class Main
 
             Handler fileHandler = new FileHandler(Path.of("files"));
 
-            router.add("GET" , "/file/hello" , fileHandler);
+            router.add("GET" , "/file/{name}" , fileHandler);
 
             while(true)
             {

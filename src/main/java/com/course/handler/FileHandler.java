@@ -7,6 +7,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
+import java.util.Map;
 
 public class FileHandler implements Handler
 {
@@ -19,10 +20,10 @@ public class FileHandler implements Handler
     }
 
     @Override
-    public HttpResponse response(HttpRequest httpRequest)
+    public HttpResponse response(HttpRequest httpRequest, Map<String , String> matchPath)
     {
 
-        String fileName = httpRequest.path().substring(httpRequest.path().lastIndexOf("/") + 1);
+        String fileName = matchPath.get("name");
         Path file = baseDir.resolve(fileName);
 
         try

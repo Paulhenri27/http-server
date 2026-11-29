@@ -3,7 +3,10 @@ package com.course.handler;
 import com.course.HttpRequest;
 import com.course.HttpResponse;
 
+import java.util.Map;
+
 public interface Handler
 {
-    public HttpResponse response(HttpRequest httpRequest);
+
+    HttpResponse response(HttpRequest httpRequest,Map<String , String> matchPath);
 }
