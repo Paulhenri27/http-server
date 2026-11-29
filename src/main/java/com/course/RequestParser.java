@@ -18,9 +18,22 @@ public class RequestParser
     }
 
 
-    public HttpRequest parse() throws IOException
+    /**
+     * Reads the next request from the stream.
+     *
+     * @return the request, or {@code null} if the client closed the connection
+     *         cleanly before sending another request
+     * @throws BadRequestException if the request is malformed
+     */
+    public HttpRequest parse() throws IOException, BadRequestException
     {
         String requestLine = readLine();
+
+        // RFC 9112: a server should ignore empty lines received before the request line.
+        while(requestLine != null && requestLine.isEmpty())
+        {
+            requestLine = readLine();
+        }
 
         if(requestLine == null)
         {
@@ -31,11 +44,12 @@ public class RequestParser
 
         if(request.length != 3)
         {
-            return null;
+            throw new BadRequestException("Malformed request line: " + requestLine);
         }
 
         String method = request[0];
         String path = request[1];
+        String version = request[2];
 
         String message;
         Map<String , String> header = new HashMap<>();
@@ -46,11 +60,26 @@ public class RequestParser
             {
                 String name = message.substring(0 , index).trim().toLowerCase();
                 String value = message.substring(index + 1).trim();
+
+                System.out.println(name + ": " + value);
                 header.put(name , value);
             }
         }
 
-        int contentLength = Integer.parseInt(header.getOrDefault("content-length" ,"0"));
+        int contentLength;
+        try
+        {
+            contentLength = Integer.parseInt(header.getOrDefault("content-length" ,"0"));
+        }
+        catch (NumberFormatException e)
+        {
+            throw new BadRequestException("Invalid Content-Length");
+        }
+
+        if(contentLength < 0)
+        {
+            throw new BadRequestException("Invalid Content-Length");
+        }
 
         byte[] body = new byte[0];
 
@@ -62,7 +91,7 @@ public class RequestParser
 
         String text = new String(body, StandardCharsets.UTF_8);
 
-        return new HttpRequest(method,path,header,text);
+        return new HttpRequest(method,path,version,header,text);
     }
 
 

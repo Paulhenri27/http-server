@@ -2,50 +2,59 @@ package com.course;
 
 import java.io.*;
 import java.net.Socket;
-import java.nio.charset.StandardCharsets;
-import java.util.HashMap;
-import java.util.Locale;
-import java.util.Map;
+import java.net.SocketTimeoutException;
 
-public class EchoServer extends Thread
+public class EchoServer
 {
+    /**
+     * How long an open connection may sit idle between requests before we close it.
+     * Kept short because every open connection holds one of the pool's threads.
+     */
+    private static final int IDLE_TIMEOUT_MS = 5_000;
 
-    private final Socket socket;
-    private final Router router;
-
-    public EchoServer(Socket socket,Router router)
-    {
-        this.socket = socket;
-        this.router = router;
-    }
-
-
-    @Override
-    public void run()
+    public static void handle(Socket socket ,  Router router)
     {
         try(socket;
-            InputStream in = socket.getInputStream();
-            OutputStream out = socket.getOutputStream())
+            InputStream in = new BufferedInputStream(socket.getInputStream());
+            OutputStream out = new BufferedOutputStream(socket.getOutputStream()))
         {
+            socket.setSoTimeout(IDLE_TIMEOUT_MS);
+            // One parser per connection, so bytes of a following request are never lost.
+            RequestParser parser = new RequestParser(in);
 
-            RequestParser request = new RequestParser(in);
-
-            HttpRequest httpRequest = request.parse();
-
-            if(httpRequest == null)
+            boolean keepAlive = true;
+            while(keepAlive)
             {
-              HttpResponse response = HttpResponse.error(400,"BAD REQUEST");
-              response.send(out);
-              return;
+                HttpRequest httpRequest;
+                try
+                {
+                    httpRequest = parser.parse();
+                }
+                catch (BadRequestException e)
+                {
+                    // We can't trust where the next request starts, so close after replying.
+                    HttpResponse.error(400,"BAD REQUEST").send(out, false);
+                    return;
+                }
+
+                if(httpRequest == null)
+                {
+                    return; // client closed the connection
+                }
+
+                keepAlive = httpRequest.keepAlive();
+                HttpResponse response = router.routing(httpRequest);
+                response.send(out, keepAlive);
             }
-
-            HttpResponse response = router.routing(httpRequest);
-
-            response.send(out);
+        }
+        catch (SocketTimeoutException e)
+        {
+            // Idle connection timed out: normal end of a keep-alive connection.
         }
         catch (IOException e)
         {
-            throw new RuntimeException(e);
+            // Client reset or broken pipe; nothing more we can send on this socket.
+            System.err.println("Connection error: " + e.getMessage());
         }
     }
 }

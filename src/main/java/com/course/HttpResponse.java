@@ -10,7 +10,6 @@ public class HttpResponse
     private String contentType;
     private String body;
 
-
     public HttpResponse(int status,String reason,String contentType,String body)
     {
         this.status = status;
@@ -35,12 +34,12 @@ public class HttpResponse
     }
 
 
-    public void send(OutputStream out) throws IOException {
+    public void send(OutputStream out, boolean keepAlive) throws IOException {
         byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
         String head = "HTTP/1.1 " + status + " " + reason + "\r\n"
                 + "Content-Type: " + contentType + "\r\n"
                 + "Content-Length: " + bytes.length + "\r\n"
-                + "Connection: close\r\n"
+                + "Connection: " + (keepAlive ? "keep-alive" : "close") + "\r\n"
                 + "\r\n";
         out.write(head.getBytes(StandardCharsets.US_ASCII));
         out.write(bytes);
