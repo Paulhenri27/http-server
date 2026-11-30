@@ -1,6 +1,7 @@
 package com.course;
 
 import com.course.handler.FileHandler;
+import com.course.handler.FileUploadHandler;
 import com.course.handler.HomeHandler;
 import com.course.handler.Handler;
 
@@ -19,9 +20,11 @@ public class Main
         Router router  = new Router();
 
         Handler fileHandler = new FileHandler(Path.of("files"));
+        Handler fileUploadHandler = new FileUploadHandler(Path.of("files"));
         Handler homeHandler = new HomeHandler();
 
         router.add("GET" , "/file/{name}" , fileHandler);
+        router.add("POST" , "/file/{name}" , fileUploadHandler);
         router.add("GET" , "/" , homeHandler);
         int port = args.length > 0 ? Integer.parseInt(args[0]) : 8080;
         try(ServerSocket serverSocket = new ServerSocket(port))

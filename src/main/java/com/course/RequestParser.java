@@ -1,5 +1,9 @@
 package com.course;
 
+import com.course.exception.BadRequestException;
+import com.course.exception.FileTooLargeException;
+import com.course.exception.LengthRequiredException;
+
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -11,25 +15,18 @@ public class RequestParser
 {
     private final InputStream in;
 
+    private final long maxBytes = 10L * 1024 * 1024;
+
 
     public RequestParser(InputStream in) throws IOException
     {
         this.in = in;
     }
 
-
-    /**
-     * Reads the next request from the stream.
-     *
-     * @return the request, or {@code null} if the client closed the connection
-     *         cleanly before sending another request
-     * @throws BadRequestException if the request is malformed
-     */
-    public HttpRequest parse() throws IOException, BadRequestException
+    public HttpRequest parse() throws IOException, BadRequestException, FileTooLargeException, LengthRequiredException
     {
         String requestLine = readLine();
 
-        // RFC 9112: a server should ignore empty lines received before the request line.
         while(requestLine != null && requestLine.isEmpty())
         {
             requestLine = readLine();
@@ -66,6 +63,13 @@ public class RequestParser
             }
         }
 
+        // We only support bodies framed by Content-Length. A chunked body would stay in
+        // the stream and be misread as the next request, so refuse it up front.
+        if(header.containsKey("transfer-encoding"))
+        {
+            throw new LengthRequiredException("Transfer-Encoding is not supported");
+        }
+
         int contentLength;
         try
         {
@@ -81,6 +85,11 @@ public class RequestParser
             throw new BadRequestException("Invalid Content-Length");
         }
 
+        if(contentLength > maxBytes)
+        {
+            throw new FileTooLargeException("File is too large");
+        }
+
         byte[] body = new byte[0];
 
         if(contentLength > 0)
@@ -88,15 +97,17 @@ public class RequestParser
             body = in.readNBytes(contentLength);
         }
 
+        if(body.length < contentLength)
+        {
+            throw new BadRequestException("Length Mismatch");
+        }
 
-        String text = new String(body, StandardCharsets.UTF_8);
-
-        return new HttpRequest(method,path,version,header,text);
+        return new HttpRequest(method,path,version,header,body);
     }
 
 
 
-    public String readLine() throws IOException
+    private String readLine() throws IOException
     {
         ByteArrayOutputStream buf = new ByteArrayOutputStream();
 
@@ -111,4 +122,5 @@ public class RequestParser
 
         return buf.toString(StandardCharsets.ISO_8859_1);
     }
+
 }

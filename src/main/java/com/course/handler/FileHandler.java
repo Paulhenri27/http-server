@@ -4,6 +4,9 @@ import com.course.HttpRequest;
 import com.course.HttpResponse;
 
 import java.io.IOException;
+import java.nio.ByteBuffer;
+import java.nio.charset.CharacterCodingException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
@@ -22,14 +25,13 @@ public class FileHandler implements Handler
     @Override
     public HttpResponse response(HttpRequest httpRequest, Map<String , String> matchPath)
     {
-
-        String fileName = matchPath.get("name");
-        Path file = baseDir.resolve(fileName);
+        Path filePath = FilePaths.resolveInside(baseDir, matchPath.get("name"));
+        if (filePath == null) return HttpResponse.error(400, "BAD REQUEST");
 
         try
         {
-           String body  = Files.readString(file);
-           return HttpResponse.html(body);
+            byte[] data = Files.readAllBytes(filePath);
+            return HttpResponse.bytes(data, contentType(filePath, data));
         }
         catch (NoSuchFileException e)
         {
@@ -37,7 +39,37 @@ public class FileHandler implements Handler
         }
         catch (IOException e)
         {
-            throw new RuntimeException(e);
+            return HttpResponse.error(500, "INTERNAL SERVER ERROR");
+        }
+    }
+
+    /**
+     * Guesses the type from the file extension. For files without a known extension,
+     * valid UTF-8 is served as plain text and anything else as a binary download.
+     */
+    private static String contentType(Path file, byte[] data)
+    {
+        try
+        {
+            String probed = Files.probeContentType(file);
+            if (probed != null)
+            {
+                return probed.startsWith("text/") ? probed + "; charset=utf-8" : probed;
+            }
+        }
+        catch (IOException ignored)
+        {
+            // fall through to content sniffing
+        }
+
+        try
+        {
+            StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(data));
+            return "text/plain; charset=utf-8";
+        }
+        catch (CharacterCodingException e)
+        {
+            return "application/octet-stream";
         }
     }
 }

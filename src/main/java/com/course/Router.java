@@ -128,9 +128,6 @@ public class Router
         return pathParams;
     }
 
-
-
-
     private List<String> parseRequestPath(String rawPath)
     {
         int queryStart = rawPath.indexOf('?');
