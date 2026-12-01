@@ -23,7 +23,6 @@ public class FileUploadHandler implements Handler
         Path filePath = FilePaths.resolveInside(baseDir, matchPath.get("name"));
         if (filePath == null) return HttpResponse.error(400, "BAD REQUEST");
 
-        // RequestParser has already validated the value; here we only require that it was sent.
         if (!request.header().containsKey("content-length"))
         {
             return HttpResponse.error(411 , "LENGTH REQUIRED");

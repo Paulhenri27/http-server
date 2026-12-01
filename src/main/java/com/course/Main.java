@@ -16,7 +16,7 @@ public class Main
 {
     public static void main(String[] args) throws IOException
     {
-        ExecutorService pool = Executors.newFixedThreadPool(10);
+        ExecutorService pool = Executors.newVirtualThreadPerTaskExecutor();
         Router router  = new Router();
 
         Handler fileHandler = new FileHandler(Path.of("files"));

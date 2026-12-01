@@ -63,8 +63,6 @@ public class RequestParser
             }
         }
 
-        // We only support bodies framed by Content-Length. A chunked body would stay in
-        // the stream and be misread as the next request, so refuse it up front.
         if(header.containsKey("transfer-encoding"))
         {
             throw new LengthRequiredException("Transfer-Encoding is not supported");
@@ -104,8 +102,6 @@ public class RequestParser
 
         return new HttpRequest(method,path,version,header,body);
     }
-
-
 
     private String readLine() throws IOException
     {

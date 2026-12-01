@@ -60,8 +60,6 @@ public class EchoServer
                 }
                 catch (RuntimeException e)
                 {
-                    // A handler bug must still produce a response (and a log entry);
-                    // otherwise the client just sees the connection drop.
                     System.err.println("Handler failed for " + httpRequest.method() + " " + httpRequest.path());
                     e.printStackTrace();
                     response = HttpResponse.error(500, "INTERNAL SERVER ERROR");
