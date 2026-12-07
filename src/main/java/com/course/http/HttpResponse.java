@@ -1,4 +1,4 @@
-package com.course;
+package com.course.http;
 
 import java.io.*;
 import java.nio.charset.StandardCharsets;

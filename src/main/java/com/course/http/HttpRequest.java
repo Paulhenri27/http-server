@@ -1,4 +1,4 @@
-package com.course;
+package com.course.http;
 
 import java.util.Locale;
 import java.util.Map;

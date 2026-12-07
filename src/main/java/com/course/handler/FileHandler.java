@@ -1,7 +1,7 @@
 package com.course.handler;
 
-import com.course.HttpRequest;
-import com.course.HttpResponse;
+import com.course.http.HttpRequest;
+import com.course.http.HttpResponse;
 
 import java.io.IOException;
 import java.nio.ByteBuffer;

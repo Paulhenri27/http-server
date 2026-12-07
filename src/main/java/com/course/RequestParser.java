@@ -3,6 +3,7 @@ package com.course;
 import com.course.exception.BadRequestException;
 import com.course.exception.FileTooLargeException;
 import com.course.exception.LengthRequiredException;
+import com.course.http.HttpRequest;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;

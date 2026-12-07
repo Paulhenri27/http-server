@@ -94,7 +94,7 @@ function sameBytes(received, expected) {
 }
 
 export function setup() {
-  const res = http.post(`${BASE_URL}/file/k6-seed.txt`, 'hello from k6\n', { timeout: TIMEOUT });
+  const res = http.post(`${BASE_URL}/files/k6-seed.txt`, 'hello from k6\n', { timeout: TIMEOUT });
   if (res.status !== 200 && res.status !== 201) {
     throw new Error(`Server not reachable or upload broken at ${BASE_URL}: status ${res.status} ${res.error || ''}`);
   }
@@ -107,7 +107,7 @@ export function browse() {
     'home: has body': (r) => typeof r.body === 'string' && r.body.includes('home page'),
   });
 
-  const file = track(http.get(`${BASE_URL}/file/k6-seed.txt`, { timeout: TIMEOUT, tags: { name: 'GET /file/{name}' } }));
+  const file = track(http.get(`${BASE_URL}/files/k6-seed.txt`, { timeout: TIMEOUT, tags: { name: 'GET /files/{name}' } }));
   check(file, {
     'file: status 200': (r) => r.status === 200,
     'file: content matches': (r) => r.body === 'hello from k6\n',
@@ -126,17 +126,17 @@ export function upload() {
   const data = payload;
   new DataView(data.buffer).setUint32(0, __ITER);
 
-  const up = track(http.post(`${BASE_URL}/file/${name}`, data.buffer, {
+  const up = track(http.post(`${BASE_URL}/files/${name}`, data.buffer, {
     timeout: TIMEOUT,
     headers: { 'Content-Type': 'application/octet-stream' },
-    tags: { name: 'POST /file/{name}' },
+    tags: { name: 'POST /files/{name}' },
   }));
   check(up, { 'upload: status 200/201': (r) => r.status === 200 || r.status === 201 });
 
-  const down = track(http.get(`${BASE_URL}/file/${name}`, {
+  const down = track(http.get(`${BASE_URL}/files/${name}`, {
     timeout: TIMEOUT,
     responseType: 'binary',
-    tags: { name: 'GET /file/{name} (binary)' },
+    tags: { name: 'GET /files/{name} (binary)' },
   }));
   check(down, {
     'download: status 200': (r) => r.status === 200,
@@ -148,10 +148,10 @@ export function edgeCases() {
   // These requests are expected to fail with 4xx, so don't count them in http_req_failed.
   const expect = (status) => ({ timeout: TIMEOUT, responseCallback: http.expectedStatuses(status) });
 
-  check(http.post(`${BASE_URL}/file/..%2Fk6-escape.txt`, 'x', expect(400)), {
+  check(http.post(`${BASE_URL}/files/..%2Fk6-escape.txt`, 'x', expect(400)), {
     'edge: path traversal rejected (400)': (r) => r.status === 400,
   });
-  check(http.get(`${BASE_URL}/file/k6-does-not-exist.txt`, expect(404)), {
+  check(http.get(`${BASE_URL}/files/k6-does-not-exist.txt`, expect(404)), {
     'edge: missing file (404)': (r) => r.status === 404,
   });
   check(http.get(`${BASE_URL}/no/such/route`, expect(404)), {
@@ -163,7 +163,7 @@ export function edgeCases() {
 
   // One byte over the 10 MB limit. The server answers 413 and closes without reading the
   // body, so depending on timing the client may see the 413 or a connection reset.
-  const tooBig = http.post(`${BASE_URL}/file/k6-too-big.bin`, new Uint8Array(10 * 1024 * 1024 + 1).buffer,
+  const tooBig = http.post(`${BASE_URL}/files/k6-too-big.bin`, new Uint8Array(10 * 1024 * 1024 + 1).buffer,
     { timeout: TIMEOUT, responseCallback: http.expectedStatuses(413, 0) });
   check(tooBig, {
     'edge: over 10 MB rejected (413 or reset)': (r) => r.status === 413 || r.status === 0,
