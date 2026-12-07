@@ -22,8 +22,8 @@ public class Main
         Handler echoHandler = new EchoHandler();
         Handler userAgentHandler = new UserAgentHandler();
 
-        router.add("GET" , "/file/{name}" , fileHandler);
-        router.add("POST" , "/file/{name}" , fileUploadHandler);
+        router.add("GET" , "/files/{name}" , fileHandler);
+        router.add("POST" , "/files/{name}" , fileUploadHandler);
         router.add("GET" , "/" , homeHandler);
         router.add("GET" , "/echo/{text}" , echoHandler);
         router.add("GET" , "/user-agent" , userAgentHandler);
