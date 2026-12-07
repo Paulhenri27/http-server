@@ -9,6 +9,8 @@ RUN mvn -q package -DskipTests
 # ---- Stage 2: run ----
 FROM eclipse-temurin:21-jre
 WORKDIR /app
+# Uploaded files are stored here; mount a volume on it to keep them across deploys.
+RUN mkdir -p /app/files
 COPY --from=build /app/target/app.jar app.jar
 EXPOSE 8080
 CMD ["java", "-jar", "app.jar"]

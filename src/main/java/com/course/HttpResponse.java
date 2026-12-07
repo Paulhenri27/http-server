@@ -33,7 +33,8 @@ public class HttpResponse
         return new HttpResponse(200, "OK", "text/html; charset=utf-8", body);
     }
 
-    /** Raw bytes, sent as-is (used for files, which may be binary). */
+
+
     public static HttpResponse bytes(byte[] data, String contentType)
     {
         return new HttpResponse(200, "OK", contentType, data);

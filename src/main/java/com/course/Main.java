@@ -1,9 +1,6 @@
 package com.course;
 
-import com.course.handler.FileHandler;
-import com.course.handler.FileUploadHandler;
-import com.course.handler.HomeHandler;
-import com.course.handler.Handler;
+import com.course.handler.*;
 
 import java.io.IOException;
 import java.net.ServerSocket;
@@ -22,10 +19,14 @@ public class Main
         Handler fileHandler = new FileHandler(Path.of("files"));
         Handler fileUploadHandler = new FileUploadHandler(Path.of("files"));
         Handler homeHandler = new HomeHandler();
+        Handler echoHandler = new EchoHandler();
+        Handler userAgentHandler = new UserAgentHandler();
 
         router.add("GET" , "/file/{name}" , fileHandler);
         router.add("POST" , "/file/{name}" , fileUploadHandler);
         router.add("GET" , "/" , homeHandler);
+        router.add("GET" , "/echo/{text}" , echoHandler);
+        router.add("GET" , "/user-agent" , userAgentHandler);
         int port = args.length > 0 ? Integer.parseInt(args[0]) : 8080;
         try(ServerSocket serverSocket = new ServerSocket(port))
         {

@@ -58,7 +58,6 @@ public class RequestParser
                 String name = message.substring(0 , index).trim().toLowerCase();
                 String value = message.substring(index + 1).trim();
 
-                System.out.println(name + ": " + value);
                 header.put(name , value);
             }
         }
