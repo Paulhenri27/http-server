@@ -10,8 +10,6 @@ public record HttpRequest(String method , String path, String version, Map<Strin
     {
         String connection = header.getOrDefault("connection", "").toLowerCase(Locale.ROOT);
 
-        System.out.println("Connection: " + connection);
-
         if ("HTTP/1.1".equals(version))
         {
             return !hasToken(connection, "close");
@@ -27,7 +25,6 @@ public record HttpRequest(String method , String path, String version, Map<Strin
     {
         for (String part : headerValue.split(","))
         {
-            System.out.println("Part:" + part);
             if (part.trim().equals(token)) return true;
         }
         return false;
