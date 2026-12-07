@@ -1,9 +1,0 @@
---------------------------6XbawqNUGPmx8wVCacyWBo
-Content-Disposition: form-data; name="file"; filename="paul.txt"
-Content-Type: text/plain
-
-First register every path in the route list where each path is separated in segements
-for any incoming request map the path with the list segments check if the follow the same structure
-For any variable segment assign the value we receive from the request
-If the request path does not match with any we send a 404 error code and if it matches but not the correct method we send a 405 error code
---------------------------6XbawqNUGPmx8wVCacyWBo--
