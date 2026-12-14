@@ -49,7 +49,7 @@ public class RequestParser
         String path = request[1];
         String version = request[2];
 
-        boolean hasTrailingSlash = path != null && path.endsWith("/");
+        boolean hasTrailingSlash = path != null && path.length() > 1 && path.endsWith("/");
 
         if(hasTrailingSlash)
         {
