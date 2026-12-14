@@ -49,6 +49,13 @@ public class RequestParser
         String path = request[1];
         String version = request[2];
 
+        boolean hasTrailingSlash = path != null && path.endsWith("/");
+
+        if(hasTrailingSlash)
+        {
+            throw new BadRequestException("Path should not contain trailing slash");
+        }
+
         String message;
         Map<String , String> header = new HashMap<>();
         while((message = readLine()) != null && !message.isEmpty())

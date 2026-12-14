@@ -15,6 +15,21 @@ public class Main
     public static void main(String[] args) throws IOException
     {
         ExecutorService pool = Executors.newVirtualThreadPerTaskExecutor();
+        Router router = createRouter();
+        int port = args.length > 0 ? Integer.parseInt(args[0]) : 8080;
+        try(ServerSocket serverSocket = new ServerSocket(port))
+        {
+            while(true)
+            {
+                Socket socket = serverSocket.accept();
+                pool.submit(() -> EchoServer.handle(socket,router));
+            }
+        }
+
+    }
+
+    private static Router createRouter()
+    {
         Router router  = new Router();
 
         Handler fileHandler = new FileHandler(Path.of("files"));
@@ -28,15 +43,6 @@ public class Main
         router.add("GET" , "/" , homeHandler);
         router.add("GET" , "/echo/{text}" , echoHandler);
         router.add("GET" , "/user-agent" , userAgentHandler);
-        int port = args.length > 0 ? Integer.parseInt(args[0]) : 8080;
-        try(ServerSocket serverSocket = new ServerSocket(port))
-        {
-            while(true)
-            {
-                Socket socket = serverSocket.accept();
-                pool.submit(() -> EchoServer.handle(socket,router));
-            }
-        }
-
+        return router;
     }
 }
